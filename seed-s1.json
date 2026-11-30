@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "expand",
+  "from": "S0",
+  "to": "S1",
+  "sql": "CREATE TABLE probe_items(item_no INTEGER PRIMARY KEY, label TEXT NOT NULL, private_note TEXT NOT NULL);\nINSERT INTO probe_items VALUES (1,'one','qa-hidden-zzz'), (2,'two','qa-hidden-aaa'), (3,'three','qa-hidden-mmm');\nCREATE INDEX probe_private_idx ON probe_items(private_note);\nANALYZE probe_items;\nCREATE TABLE probe_rows(seq INTEGER PRIMARY KEY);\nWITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<10001)\nINSERT INTO probe_rows SELECT x FROM n;\nCREATE TABLE probe_volume(seq INTEGER PRIMARY KEY, payload TEXT NOT NULL);\nWITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n WHERE x<128)\nINSERT INTO probe_volume SELECT x, replace(hex(zeroblob(32768)), '0', 't') FROM n;",
+  "checks": [
+    "SELECT count(*)=3 FROM probe_items",
+    "SELECT count(*)=10001 FROM probe_rows"
+  ],
+  "accepts": [
+    "S0",
+    "S1"
+  ]
+}
